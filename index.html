@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leyes del Gas Ideal · Química 5to Año</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a; --bg2: #131629; --bg3: #1a1f35;
+    --card: #1e2440; --card2: #242b4a;
+    --purple: #7c5cfc; --purple2: #9b7ffe;
+    --teal: #00d4c8; --orange: #ff7043;
+    --yellow: #ffd740; --green: #4caf82; --pink: #f06292;
+    --text: #e8eaf6; --text2: #a0aacc;
+    --border: rgba(124,92,252,0.25); --glow: 0 0 20px rgba(124,92,252,0.4);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+  /* STARS */
+  .stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .star { position:absolute; border-radius:50%; background:#fff; animation:twinkle 3s infinite; }
+  @keyframes twinkle { 0%,100%{opacity:0.2} 50%{opacity:0.8} }
+
+  /* COVER */
+  #cover {
+    position:relative; z-index:1;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:2rem; text-align:center;
+    background: radial-gradient(ellipse at 20% 20%, rgba(124,92,252,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(0,212,200,0.1) 0%, transparent 60%);
+  }
+  .lab-badge {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    background:var(--card); border:1px solid var(--border); border-radius:50px;
+    padding:0.5rem 1.25rem; font-size:0.85rem; color:var(--text2); margin-bottom:2rem;
+  }
+  .cover-title {
+    font-family:'Orbitron',monospace; font-size:clamp(2rem,6vw,4rem); font-weight:900;
+    background:linear-gradient(135deg,var(--purple2),var(--teal));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    line-height:1.1; margin-bottom:1rem;
+  }
+  .cover-subtitle { font-size:clamp(1rem,2.5vw,1.2rem); color:var(--text2); max-width:600px; margin:0 auto 2.5rem; line-height:1.6; }
+  .teacher-badge {
+    display:inline-flex; align-items:center; gap:0.75rem;
+    background:var(--card2); border:1px solid var(--border); border-radius:50px;
+    padding:0.6rem 1.5rem; margin-bottom:2.5rem;
+  }
+  .teacher-avatar { width:40px; height:40px; border-radius:50%; font-size:1.5rem; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#7c5cfc,#f06292); }
+  .teacher-name { font-weight:800; font-size:1rem; }
+  .activity-box {
+    background:linear-gradient(135deg,rgba(124,92,252,0.15),rgba(0,212,200,0.1));
+    border:1px solid var(--border); border-radius:20px;
+    padding:1.5rem 2rem; max-width:640px; margin:0 auto 2.5rem;
+  }
+  .activity-box h3 { color:var(--yellow); font-size:1.1rem; margin-bottom:0.5rem; }
+  .activity-box p { color:var(--text2); line-height:1.6; font-size:0.95rem; }
+  .btn-start {
+    background:linear-gradient(135deg,var(--purple),var(--teal));
+    border:none; border-radius:50px; padding:1rem 3rem;
+    font-family:'Nunito',sans-serif; font-size:1.1rem; font-weight:800;
+    color:#fff; cursor:pointer; box-shadow:var(--glow); transition:transform 0.2s,box-shadow 0.2s;
+  }
+  .btn-start:hover { transform:translateY(-3px); box-shadow:0 0 40px rgba(124,92,252,0.6); }
+
+  /* APP WRAPPER */
+  #app { position:relative; z-index:1; }
+
+  /* TOP NAV */
+  .top-nav {
+    position:sticky; top:0; z-index:100;
+    background:rgba(13,15,26,0.97); backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border); padding:0.75rem 1rem;
+  }
+  .nav-inner { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; }
+  .nav-title { font-family:'Orbitron',monospace; font-size:0.7rem; color:var(--purple2); margin-right:auto; white-space:nowrap; }
+  .nav-btn {
+    background:var(--card); border:1px solid var(--border); border-radius:30px;
+    padding:0.4rem 0.85rem; font-size:0.78rem; font-weight:700; color:var(--text2);
+    cursor:pointer; transition:all 0.2s; font-family:'Nunito',sans-serif; white-space:nowrap;
+  }
+  .nav-btn:hover { background:rgba(124,92,252,0.3); color:#fff; }
+  .nav-btn.active { background:var(--purple); color:#fff; border-color:var(--purple); }
+
+  /* CONTENT */
+  .content { max-width:1000px; margin:0 auto; padding:2rem 1rem 4rem; }
+
+  /* SECTION PAGES — hidden/visible controlled only via JS */
+  .page { display:none; }
+  .page.active { display:block; animation:fadeIn 0.35s ease; }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* CARDS */
+  .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:1.75rem; margin-bottom:1.5rem; }
+  .card-title { font-size:1.2rem; font-weight:800; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; }
+  .badge { display:inline-block; background:rgba(124,92,252,0.2); color:var(--purple2); border-radius:20px; padding:0.2rem 0.75rem; font-size:0.75rem; font-weight:700; }
+  .badge-teal { background:rgba(0,212,200,0.15); color:var(--teal); }
+  .badge-yellow { background:rgba(255,215,64,0.15); color:var(--yellow); }
+
+  /* PROBLEM */
+  .problem-text {
+    background:linear-gradient(135deg,rgba(0,212,200,0.08),rgba(124,92,252,0.08));
+    border-left:4px solid var(--teal); border-radius:0 16px 16px 0;
+    padding:1.25rem; font-size:1rem; line-height:1.7; color:var(--text2); margin-bottom:1rem;
+  }
+  .problem-text strong { color:var(--teal); }
+  .data-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1rem; }
+  .data-item { background:var(--card2); border:1px solid var(--border); border-radius:14px; padding:1rem; text-align:center; }
+  .data-value { font-family:'Orbitron',monospace; font-size:1.4rem; font-weight:700; color:var(--purple2); }
+  .data-label { font-size:0.8rem; color:var(--text2); margin-top:0.3rem; }
+
+  /* SIMULATOR */
+  .sim-container { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+  @media(max-width:640px){ .sim-container{grid-template-columns:1fr;} }
+  .balloon-stage {
+    background:var(--bg); border:1px solid var(--border); border-radius:16px;
+    min-height:280px; display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .balloon-wrap { display:flex; flex-direction:column; align-items:center; }
+  .balloon-svg { transition:transform 0.4s ease; }
+  .explode-text {
+    position:absolute; font-size:3rem; font-weight:900; display:none;
+    text-shadow:0 0 20px var(--orange); animation:explodeAnim 0.6s ease;
+  }
+  @keyframes explodeAnim { 0%{transform:scale(0.5);opacity:0} 60%{transform:scale(1.3);opacity:1} 100%{transform:scale(1);opacity:1} }
+  .controls-panel { display:flex; flex-direction:column; gap:1.25rem; }
+  .control-row label { font-size:0.85rem; font-weight:700; color:var(--text2); display:flex; justify-content:space-between; margin-bottom:0.4rem; }
+  .control-row label span { color:var(--purple2); font-family:'Orbitron',monospace; font-size:0.8rem; }
+  input[type=range] { width:100%; -webkit-appearance:none; height:6px; border-radius:3px; background:var(--card2); outline:none; cursor:pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--teal)); cursor:pointer; }
+  .sim-info { background:rgba(124,92,252,0.1); border:1px solid var(--border); border-radius:12px; padding:0.75rem 1rem; font-size:0.85rem; color:var(--text2); line-height:1.6; min-height:60px; }
+  .sim-info .law-tag { color:var(--yellow); font-weight:800; }
+  .values-display { display:grid; grid-template-columns:repeat(3,1fr); gap:0.75rem; margin-top:1rem; }
+  .val-box { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:0.75rem; text-align:center; }
+  .val-num { font-family:'Orbitron',monospace; font-size:1rem; color:var(--teal); font-weight:700; }
+  .val-label { font-size:0.7rem; color:var(--text2); margin-top:0.2rem; }
+
+  /* FORMULAS */
+  .formula-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+  .formula-card { background:var(--card2); border:1px solid var(--border); border-radius:16px; padding:1.25rem; transition:transform 0.2s; }
+  .formula-card:hover { transform:translateY(-3px); }
+  .formula-name { font-weight:800; font-size:1rem; margin-bottom:0.5rem; }
+  .formula-eq { font-family:'Orbitron',monospace; font-size:1.1rem; color:var(--yellow); text-align:center; padding:0.75rem; background:rgba(0,0,0,0.3); border-radius:10px; margin:0.75rem 0; }
+  .formula-cond { font-size:0.8rem; color:var(--text2); line-height:1.5; }
+
+  /* CALCULATOR */
+  .calc-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media(max-width:500px){ .calc-grid{grid-template-columns:1fr;} }
+  .input-group { display:flex; flex-direction:column; gap:0.3rem; }
+  .input-group label { font-size:0.85rem; font-weight:700; color:var(--text2); }
+  .input-group input {
+    background:var(--bg); border:1px solid var(--border); border-radius:10px;
+    padding:0.6rem 0.9rem; color:var(--text); font-family:'Nunito',sans-serif; font-size:0.9rem; outline:none;
+  }
+  .input-group input:focus { border-color:var(--purple); }
+  .btn-calc { grid-column:1/-1; background:linear-gradient(135deg,var(--teal),var(--purple)); border:none; border-radius:12px; padding:0.85rem; font-family:'Nunito',sans-serif; font-size:1rem; font-weight:800; color:#fff; cursor:pointer; transition:opacity 0.2s; }
+  .btn-calc:hover { opacity:0.9; }
+  .calc-result { grid-column:1/-1; background:linear-gradient(135deg,rgba(0,212,200,0.1),rgba(124,92,252,0.1)); border:1px solid var(--teal); border-radius:14px; padding:1rem 1.25rem; display:none; }
+  .calc-result .res-val { font-family:'Orbitron',monospace; font-size:1.4rem; color:var(--teal); font-weight:700; }
+  .calc-result .res-explain { font-size:0.85rem; color:var(--text2); margin-top:0.5rem; line-height:1.6; white-space:pre-wrap; }
+
+  /* GAME */
+  .question-card { background:var(--card2); border:1px solid var(--border); border-radius:20px; padding:1.5rem; }
+  .q-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem; }
+  .q-num { font-family:'Orbitron',monospace; font-size:0.8rem; color:var(--purple2); }
+  .q-progress { height:6px; background:var(--bg); border-radius:3px; overflow:hidden; margin-bottom:1.25rem; }
+  .q-progress-fill { height:100%; background:linear-gradient(90deg,var(--purple),var(--teal)); border-radius:3px; transition:width 0.4s; }
+  .q-text { font-size:1rem; font-weight:700; line-height:1.6; margin-bottom:1.25rem; }
+  .options-list { display:flex; flex-direction:column; gap:0.75rem; }
+  .opt-btn {
+    background:var(--bg); border:2px solid var(--border); border-radius:14px;
+    padding:0.85rem 1.1rem; text-align:left; cursor:pointer;
+    font-family:'Nunito',sans-serif; font-size:0.9rem; font-weight:600; color:var(--text); transition:all 0.2s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color:var(--purple); background:rgba(124,92,252,0.1); }
+  .opt-btn.correct { border-color:var(--green)!important; background:rgba(76,175,130,0.15)!important; color:var(--green)!important; }
+  .opt-btn.wrong { border-color:var(--orange)!important; background:rgba(255,112,67,0.15)!important; color:var(--orange)!important; }
+  .opt-btn:disabled { cursor:default; }
+  .feedback-box { margin-top:1rem; border-radius:14px; padding:1rem 1.1rem; font-size:0.9rem; line-height:1.6; display:none; }
+  .feedback-box.correct { background:rgba(76,175,130,0.12); border:1px solid var(--green); color:var(--green); }
+  .feedback-box.wrong { background:rgba(255,112,67,0.1); border:1px solid rgba(255,112,67,0.4); color:#ffb088; }
+  .step-box { background:rgba(0,0,0,0.3); border:1px solid rgba(0,212,200,0.2); border-radius:12px; padding:1rem; margin-top:1rem; display:none; }
+  .step-box h4 { color:var(--teal); font-size:0.9rem; margin-bottom:0.5rem; }
+  .step-box pre { font-family:'Orbitron',monospace; font-size:0.78rem; color:var(--purple2); white-space:pre-wrap; line-height:1.8; }
+  .game-nav { display:flex; gap:0.75rem; margin-top:1.25rem; flex-wrap:wrap; }
+
+  /* QUIZ */
+  .quiz-q { margin-bottom:1.5rem; }
+  .quiz-opts { display:flex; flex-direction:column; gap:0.6rem; margin-top:0.75rem; }
+  .quiz-opt {
+    background:var(--bg); border:2px solid var(--border); border-radius:12px;
+    padding:0.75rem 1rem; cursor:pointer;
+    font-family:'Nunito',sans-serif; font-size:0.9rem; font-weight:600; color:var(--text); transition:all 0.2s; text-align:left;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color:var(--purple); }
+  .quiz-opt.selected { border-color:var(--purple); background:rgba(124,92,252,0.15); }
+  .quiz-opt.correct { border-color:var(--green)!important; background:rgba(76,175,130,0.15)!important; color:var(--green)!important; }
+  .quiz-opt.wrong { border-color:var(--orange)!important; background:rgba(255,112,67,0.12)!important; color:var(--orange)!important; }
+  .quiz-opt:disabled { cursor:default; }
+  .quiz-result { text-align:center; padding:2rem; border-radius:20px; background:linear-gradient(135deg,rgba(124,92,252,0.1),rgba(0,212,200,0.1)); border:1px solid var(--border); display:none; margin-top:1rem; }
+  .score-circle { width:120px; height:120px; border-radius:50%; margin:0 auto 1.5rem; background:linear-gradient(135deg,var(--teal),var(--purple)); display:flex; align-items:center; justify-content:center; font-family:'Orbitron',monospace; font-size:2rem; font-weight:700; box-shadow:0 0 30px rgba(0,212,200,0.4); }
+  .result-msg { font-size:1.3rem; font-weight:800; margin-bottom:0.5rem; }
+  .result-sub { color:var(--text2); font-size:0.95rem; }
+
+  /* MEDALS */
+  .medals-bar { display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+  .medal { background:var(--card); border:1px solid var(--border); border-radius:50px; padding:0.4rem 1rem; font-size:0.8rem; color:var(--text2); display:flex; align-items:center; gap:0.4rem; transition:all 0.3s; }
+  .medal.earned { border-color:var(--yellow); color:var(--yellow); background:rgba(255,215,64,0.1); animation:medalPop 0.4s ease; }
+  @keyframes medalPop { 0%{transform:scale(0.8)} 60%{transform:scale(1.15)} 100%{transform:scale(1)} }
+
+  /* TEACHER */
+  .answer-key { background:var(--card2); border:1px solid rgba(255,215,64,0.3); border-radius:16px; padding:1.25rem; margin-bottom:1rem; }
+  .answer-key .q-title { color:var(--yellow); font-weight:800; font-size:0.9rem; margin-bottom:0.5rem; }
+  .answer-key .correct-ans { color:var(--green); font-weight:700; margin-bottom:0.5rem; }
+  .answer-key .explanation { color:var(--text2); font-size:0.85rem; line-height:1.6; }
+
+  /* BUTTONS */
+  .btn-nav { background:var(--card); border:1px solid var(--border); border-radius:30px; padding:0.6rem 1.4rem; font-family:'Nunito',sans-serif; font-size:0.9rem; font-weight:700; color:var(--text2); cursor:pointer; transition:all 0.2s; }
+  .btn-nav:hover { background:var(--purple); color:#fff; border-color:var(--purple); }
+  .btn-nav.primary { background:linear-gradient(135deg,var(--purple),var(--teal)); color:#fff; border:none; }
+  .btn-nav:disabled { opacity:0.3; pointer-events:none; }
+
+  @media(max-width:480px){
+    .nav-title { display:none; }
+    .nav-btn { padding:0.35rem 0.6rem; font-size:0.7rem; }
+    .content { padding:1.25rem 0.75rem 3rem; }
+    .card { padding:1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<!-- ===== COVER ===== -->
+<div id="cover">
+  <div class="lab-badge">🔬 Laboratorio Virtual Interactivo · Química 5to Año</div>
+  <h1 class="cover-title">Leyes del<br>Gas Ideal</h1>
+  <p class="cover-subtitle">Aprende cómo se comportan los gases cuando cambia la presión, el volumen o la temperatura. ¡Experimenta, juega y descubre!</p>
+  <div class="teacher-badge">
+    <div class="teacher-avatar">👩🏾‍🏫</div>
+    <div>
+      <div style="font-size:0.7rem;color:var(--text2);">Maestra</div>
+      <div class="teacher-name">Scarleh Peralta</div>
+    </div>
+  </div>
+  <div class="activity-box">
+    <h3>🎈 Los Globos Bajo Presión, ¿Explotarán?</h3>
+    <p>En una fábrica de globos están ensayando materiales para conocer su resistencia. ¿Al aumentar la presión del gas, los globos explotarán? <strong>¡Ven y descúbrelo!</strong></p>
+  </div>
+  <button class="btn-start" onclick="startApp()">🚀 Comenzar actividad</button>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app" style="display:none;">
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <span class="nav-title">⚗️ LEYES DEL GAS</span>
+      <button class="nav-btn active" onclick="showPage('problema')">📋 Problema</button>
+      <button class="nav-btn" onclick="showPage('simulador')">🎈 Simulador</button>
+      <button class="nav-btn" onclick="showPage('formulas')">📐 Fórmulas</button>
+      <button class="nav-btn" onclick="showPage('calculadora')">🧮 Calculadora</button>
+      <button class="nav-btn" onclick="showPage('juego')">🎮 Juego</button>
+      <button class="nav-btn" onclick="showPage('quiz')">🧠 Quiz</button>
+      <button class="nav-btn" onclick="showPage('docente')">👩🏾‍🏫 Docente</button>
+    </div>
+  </nav>
+
+  <div class="content">
+
+    <!-- MEDALS -->
+    <div class="medals-bar">
+      <div class="medal" id="med-sim">🎈 Simulador</div>
+      <div class="medal" id="med-game">🎮 Jugador</div>
+      <div class="medal" id="med-perfect">⭐ Perfecto</div>
+      <div class="medal" id="med-calc">🧮 Calculista</div>
+    </div>
+
+    <!-- PAGE: PROBLEMA -->
+    <div id="page-problema" class="page active">
+      <div class="card">
+        <div class="card-title">📋 El Problema <span class="badge badge-teal">Contexto</span></div>
+        <div class="problem-text">
+          En una fábrica de globos están ensayando diferentes materiales para conocer su resistencia. Quieren averiguar si al <strong>aumentar la presión</strong> del gas los globos explotarán. Para ello, inflaron un globo con aire que ocupa un volumen de <strong>4 litros</strong>, a una temperatura de <strong>27°C</strong> y una presión de <strong>2 atm</strong>.
+        </div>
+        <div class="data-grid">
+          <div class="data-item"><div class="data-value">4 L</div><div class="data-label">Volumen inicial (V₁)</div></div>
+          <div class="data-item"><div class="data-value">27°C</div><div class="data-label">Temperatura (°C)</div></div>
+          <div class="data-item"><div class="data-value">300 K</div><div class="data-label">Temperatura (K)</div></div>
+          <div class="data-item"><div class="data-value">2 atm</div><div class="data-label">Presión inicial (P₁)</div></div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(0,212,200,0.3)">
+        <div class="card-title">💡 Ecuación General de los Gases</div>
+        <p style="color:var(--text2);line-height:1.7;margin-bottom:1rem;">Usaremos la ecuación combinada que une las tres leyes:</p>
+        <div style="font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--yellow);text-align:center;padding:1rem;background:rgba(0,0,0,0.3);border-radius:14px;">P₁·V₁/T₁ = P₂·V₂/T₂</div>
+        <p style="color:var(--text2);font-size:0.9rem;margin-top:1rem;line-height:1.6;">Conversión de temperatura: <strong style="color:var(--purple2)">T(K) = T(°C) + 273</strong></p>
+        <div style="margin-top:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <button class="btn-nav primary" onclick="showPage('simulador')">🎈 Ir al Simulador</button>
+          <button class="btn-nav" onclick="showPage('juego')">🎮 Ir al Juego</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: SIMULADOR -->
+    <div id="page-simulador" class="page">
+      <div class="card">
+        <div class="card-title">🎈 Simulador del Globo <span class="badge">Interactivo</span></div>
+        <p style="color:var(--text2);font-size:0.9rem;margin-bottom:1.25rem;">Mueve los controles y observa cómo reacciona el globo. ¡Cuidado con la presión!</p>
+        <div class="sim-container">
+          <div>
+            <div class="balloon-stage" id="balloonStage">
+              <div class="balloon-wrap" id="balloonWrap">
+                <svg class="balloon-svg" id="balloonSvg" viewBox="0 0 120 160" width="120" height="160">
+                  <defs>
+                    <radialGradient id="bgrad" cx="35%" cy="30%">
+                      <stop offset="0%" stop-color="#b39ddb" id="gradStop1"/>
+                      <stop offset="100%" stop-color="#7c5cfc" id="gradStop2"/>
+                    </radialGradient>
+                  </defs>
+                  <ellipse id="bBody" cx="60" cy="68" rx="45" ry="55" fill="url(#bgrad)" opacity="0.95"/>
+                  <ellipse cx="44" cy="47" rx="11" ry="7" fill="rgba(255,255,255,0.28)" transform="rotate(-20,44,47)"/>
+                  <path d="M57 121 Q60 128 63 121" stroke="#7c5cfc" stroke-width="2.5" fill="none"/>
+                  <line x1="60" y1="129" x2="60" y2="155" stroke="#999" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <div class="explode-text" id="explodeText">💥 ¡BOOM!</div>
+            </div>
+            <div class="values-display">
+              <div class="val-box"><div class="val-num" id="dispP">2.0</div><div class="val-label">Presión (atm)</div></div>
+              <div class="val-box"><div class="val-num" id="dispV">4.0</div><div class="val-label">Volumen (L)</div></div>
+              <div class="val-box"><div class="val-num" id="dispT">300</div><div class="val-label">Temp (K)</div></div>
+            </div>
+          </div>
+          <div class="controls-panel">
+            <div class="control-row">
+              <label>⚡ Presión <span id="pVal">2.0 atm</span></label>
+              <input type="range" id="pSlider" min="0.5" max="8" step="0.1" value="2" oninput="updateSim()">
+            </div>
+            <div class="control-row">
+              <label>📦 Volumen <span id="vVal">4.0 L</span></label>
+              <input type="range" id="vSlider" min="0.5" max="12" step="0.5" value="4" oninput="updateSim()">
+            </div>
+            <div class="control-row">
+              <label>🌡️ Temperatura <span id="tVal">300 K</span></label>
+              <input type="range" id="tSlider" min="100" max="800" step="10" value="300" oninput="updateSim()">
+            </div>
+            <div class="sim-info" id="simInfo">Mueve los controles para ver cómo se comporta el globo según las leyes de los gases.</div>
+            <button class="btn-nav" onclick="resetSim()" style="margin-top:0.25rem;">🔄 Reiniciar globo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: FORMULAS -->
+    <div id="page-formulas" class="page">
+      <div class="card">
+        <div class="card-title">📐 Tabla de Fórmulas</div>
+        <div class="formula-grid">
+          <div class="formula-card" style="border-color:rgba(124,92,252,0.5)">
+            <div class="formula-name">📦 Ley de Boyle</div>
+            <div class="formula-eq">P₁·V₁ = P₂·V₂</div>
+            <div class="formula-cond"><strong style="color:var(--purple2)">Condición:</strong> Temperatura constante<br>Si sube la presión → baja el volumen.</div>
+          </div>
+          <div class="formula-card" style="border-color:rgba(0,212,200,0.5)">
+            <div class="formula-name">🌡️ Ley de Charles</div>
+            <div class="formula-eq">V₁/T₁ = V₂/T₂</div>
+            <div class="formula-cond"><strong style="color:var(--teal)">Condición:</strong> Presión constante<br>Si sube la temp → sube el volumen.</div>
+          </div>
+          <div class="formula-card" style="border-color:rgba(255,112,67,0.5)">
+            <div class="formula-name">🔥 Gay-Lussac</div>
+            <div class="formula-eq">P₁/T₁ = P₂/T₂</div>
+            <div class="formula-cond"><strong style="color:var(--orange)">Condición:</strong> Volumen constante<br>Si sube la temp → sube la presión.</div>
+          </div>
+          <div class="formula-card" style="border-color:rgba(255,215,64,0.5)">
+            <div class="formula-name">⚡ Ley Combinada</div>
+            <div class="formula-eq">P₁V₁/T₁ = P₂V₂/T₂</div>
+            <div class="formula-cond"><strong style="color:var(--yellow)">Uso:</strong> Cuando cambian P, V y T al mismo tiempo.</div>
+          </div>
+        </div>
+        <div style="margin-top:1.25rem;background:var(--card2);border-radius:16px;padding:1.25rem;">
+          <div style="font-weight:800;margin-bottom:0.75rem;">🌡️ Conversión de Temperatura</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div style="text-align:center;padding:0.75rem;background:rgba(0,0,0,0.3);border-radius:10px;">
+              <div style="font-family:'Orbitron',monospace;color:var(--teal);font-size:0.95rem;">K = °C + 273</div>
+              <div style="font-size:0.8rem;color:var(--text2);margin-top:0.3rem;">Celsius → Kelvin</div>
+            </div>
+            <div style="text-align:center;padding:0.75rem;background:rgba(0,0,0,0.3);border-radius:10px;">
+              <div style="font-family:'Orbitron',monospace;color:var(--purple2);font-size:0.95rem;">°C = K - 273</div>
+              <div style="font-size:0.8rem;color:var(--text2);margin-top:0.3rem;">Kelvin → Celsius</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: CALCULADORA -->
+    <div id="page-calculadora" class="page">
+      <div class="card">
+        <div class="card-title">🧮 Calculadora de Gases <span class="badge badge-teal">Ley Combinada</span></div>
+        <p style="color:var(--text2);font-size:0.9rem;margin-bottom:1.25rem;">Ingresa 5 valores y deja vacío el que quieres calcular.</p>
+        <div class="calc-grid">
+          <div class="input-group"><label>P₁ — Presión inicial (atm)</label><input type="number" id="cp1" placeholder="ej. 2"></div>
+          <div class="input-group"><label>V₁ — Volumen inicial (L)</label><input type="number" id="cv1" placeholder="ej. 4"></div>
+          <div class="input-group"><label>T₁ — Temp. inicial (K)</label><input type="number" id="ct1" placeholder="ej. 300"></div>
+          <div class="input-group"><label>P₂ — Presión final (atm)</label><input type="number" id="cp2" placeholder="vacío = calcular"></div>
+          <div class="input-group"><label>V₂ — Volumen final (L)</label><input type="number" id="cv2" placeholder="vacío = calcular"></div>
+          <div class="input-group"><label>T₂ — Temp. final (K)</label><input type="number" id="ct2" placeholder="vacío = calcular"></div>
+          <button class="btn-calc" onclick="calculate()">⚡ Calcular</button>
+          <div class="calc-result" id="calcResult">
+            <div class="res-val" id="calcVal"></div>
+            <div class="res-explain" id="calcExplain"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: JUEGO -->
+    <div id="page-juego" class="page">
+      <div class="card" style="margin-bottom:1rem;background:linear-gradient(135deg,rgba(124,92,252,0.1),rgba(0,212,200,0.05));">
+        <div class="card-title">🎮 Juego de Presión de los Globos</div>
+        <p style="color:var(--text2);font-size:0.9rem;">Responde las 4 preguntas del problema. ¡Lee con atención y piensa paso a paso!</p>
+      </div>
+      <div class="question-card">
+        <div class="q-header">
+          <span class="q-num" id="qNum">Pregunta 1 / 4</span>
+          <span class="badge" id="qLaw">Ley</span>
+        </div>
+        <div class="q-progress"><div class="q-progress-fill" id="qProgress" style="width:25%"></div></div>
+        <div class="q-text" id="qText"></div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="feedback-box" id="feedbackBox"></div>
+        <div class="step-box" id="stepBox">
+          <h4>📖 Solución paso a paso:</h4>
+          <pre id="stepText"></pre>
+        </div>
+        <div class="game-nav">
+          <button class="btn-nav" id="btnPrev" onclick="prevQ()" disabled>← Anterior</button>
+          <button class="btn-nav primary" id="btnNext" onclick="nextQ()" disabled>Siguiente →</button>
+          <button class="btn-nav" onclick="resetGame()">🔄 Reiniciar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: QUIZ -->
+    <div id="page-quiz" class="page">
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title">🧠 Quiz Final <span class="badge badge-yellow">4 preguntas</span></div>
+        <p style="color:var(--text2);font-size:0.9rem;">Responde todas las preguntas y luego toca "Ver resultados".</p>
+      </div>
+      <div id="quizQuestions"></div>
+      <div id="quizResult" class="quiz-result">
+        <div class="score-circle" id="scoreCircle"></div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-sub" id="resultSub"></div>
+        <button class="btn-nav primary" style="margin-top:1.5rem" onclick="resetQuiz()">🔄 Intentar de nuevo</button>
+      </div>
+      <div id="quizSubmit" style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+        <button class="btn-nav primary" onclick="submitQuiz()">📊 Ver resultados</button>
+        <button class="btn-nav" onclick="resetQuiz()">🔄 Reiniciar</button>
+      </div>
+    </div>
+
+    <!-- PAGE: DOCENTE -->
+    <div id="page-docente" class="page">
+      <div class="card" style="border-color:rgba(255,215,64,0.4);">
+        <div class="card-title">👩🏾‍🏫 Modo Docente <span class="badge badge-yellow">Scarleh Peralta</span></div>
+        <p style="color:var(--text2);font-size:0.9rem;margin-bottom:1.5rem;">Respuestas correctas y explicaciones completas.</p>
+        <div class="answer-key">
+          <div class="q-title">Pregunta 1 — ¿Cuál es la temperatura en K?</div>
+          <div class="correct-ans">✅ 300 K</div>
+          <div class="explanation"><strong>Procedimiento:</strong> T(K) = T(°C) + 273 → T(K) = 27 + 273 = <strong>300 K</strong><br>La conversión es obligatoria porque las leyes de los gases trabajan siempre en Kelvin.</div>
+        </div>
+        <div class="answer-key">
+          <div class="q-title">Pregunta 2 — Presión a la mitad, ¿qué pasa con el volumen?</div>
+          <div class="correct-ans">✅ El volumen se duplica → 8 L</div>
+          <div class="explanation"><strong>Ley de Boyle (T constante):</strong> P₁·V₁ = P₂·V₂<br>P₁=2, V₁=4, P₂=1 → V₂ = (2×4)/1 = <strong>8 L</strong><br>Presión y volumen son inversamente proporcionales.</div>
+        </div>
+        <div class="answer-key">
+          <div class="q-title">Pregunta 3 — ¿Qué presión si V₂=8 L y T₂=600 K?</div>
+          <div class="correct-ans">✅ P₂ = 2 atm</div>
+          <div class="explanation"><strong>Ley Combinada:</strong> P₁V₁/T₁ = P₂V₂/T₂<br>P₂ = (2×4×600)/(300×8) = 4800/2400 = <strong>2 atm</strong><br>El doble de temperatura y el doble de volumen se compensan.</div>
+        </div>
+        <div class="answer-key">
+          <div class="q-title">Pregunta 4 — 600 K en grados Celsius</div>
+          <div class="correct-ans">✅ 327°C</div>
+          <div class="explanation"><strong>Conversión inversa:</strong> T(°C) = T(K) − 273 → 600 − 273 = <strong>327°C</strong></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<script>
+// ===== STARS =====
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    c.appendChild(s);
+  }
+})();
+
+// ===== COVER → APP =====
+function startApp(){
+  document.getElementById('cover').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadQuestion(0);
+  buildQuiz();
+}
+
+// ===== PAGE NAV =====
+const PAGES=['problema','simulador','formulas','calculadora','juego','quiz','docente'];
+
+function showPage(id){
+  // Hide all pages
+  PAGES.forEach(p=>{
+    const el=document.getElementById('page-'+p);
+    if(el){ el.classList.remove('active'); }
+  });
+  // Show target
+  const target=document.getElementById('page-'+id);
+  if(target){ target.classList.add('active'); }
+  // Update nav buttons
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    const fn=btn.getAttribute('onclick')||'';
+    btn.classList.toggle('active', fn.includes("'"+id+"'"));
+  });
+  // Side effects
+  if(id==='simulador') earnMedal('med-sim');
+  if(id==='quiz') buildQuiz();
+}
+
+// ===== MEDALS =====
+function earnMedal(id){
+  const m=document.getElementById(id);
+  if(m && !m.classList.contains('earned')) m.classList.add('earned');
+}
+
+// ===== SIMULATOR =====
+let simExploded=false;
+function updateSim(){
+  const p=parseFloat(document.getElementById('pSlider').value);
+  const v=parseFloat(document.getElementById('vSlider').value);
+  const t=parseInt(document.getElementById('tSlider').value);
+  document.getElementById('pVal').textContent=p.toFixed(1)+' atm';
+  document.getElementById('vVal').textContent=v.toFixed(1)+' L';
+  document.getElementById('tVal').textContent=t+' K';
+  document.getElementById('dispP').textContent=p.toFixed(1);
+  document.getElementById('dispV').textContent=v.toFixed(1);
+  document.getElementById('dispT').textContent=t;
+
+  const wrap=document.getElementById('balloonWrap');
+  const expl=document.getElementById('explodeText');
+
+  if(p>6 || (p>5 && t>600)){
+    if(!simExploded){
+      simExploded=true;
+      wrap.style.display='none';
+      expl.style.display='block';
+      playBoom();
+    }
+    document.getElementById('simInfo').innerHTML='<span class="law-tag">💥 ¡EXPLOSIÓN!</span> La presión superó el límite del globo. ¡Demasiada presión!';
+    return;
+  }
+  simExploded=false;
+  wrap.style.display='flex';
+  expl.style.display='none';
+
+  // Scale balloon based on volume
+  const scale=Math.max(0.4, Math.min(1.9, Math.sqrt(v/4)*0.9+0.1));
+  document.getElementById('balloonSvg').style.transform=`scale(${scale})`;
+
+  // Color based on temperature (cool=blue, hot=red)
+  const r=Math.min(220,Math.floor(t/3.5));
+  const bl=Math.max(80,255-Math.floor(t/2.5));
+  document.getElementById('gradStop2').setAttribute('stop-color',`rgb(${r},80,${bl})`);
+
+  // Info
+  const pI=2,vI=4,tI=300;
+  let info='';
+  const tSame=Math.abs(t-tI)<20, pSame=Math.abs(p-pI)<0.2, vSame=Math.abs(v-vI)<0.4;
+  if(tSame && !vSame)
+    info=`<span class="law-tag">📦 Ley de Boyle</span> Temperatura constante: al ${p>pI?'aumentar':'reducir'} la presión, el volumen ${p>pI?'disminuye':'aumenta'}.`;
+  else if(pSame && !tSame)
+    info=`<span class="law-tag">🌡️ Ley de Charles</span> Presión constante: al ${t>tI?'subir':'bajar'} la temperatura, el volumen ${t>tI?'aumenta':'disminuye'}.`;
+  else if(vSame && !tSame)
+    info=`<span class="law-tag">🔥 Gay-Lussac</span> Volumen constante: al ${t>tI?'subir':'bajar'} la temperatura, la presión ${t>tI?'aumenta':'disminuye'}.`;
+  else
+    info=`<span class="law-tag">⚡ Ley Combinada</span> P·V/T = constante. Todos los valores cambian a la vez.`;
+  document.getElementById('simInfo').innerHTML=info;
+  earnMedal('med-sim');
+}
+
+function resetSim(){
+  simExploded=false;
+  document.getElementById('pSlider').value=2;
+  document.getElementById('vSlider').value=4;
+  document.getElementById('tSlider').value=300;
+  document.getElementById('balloonWrap').style.display='flex';
+  document.getElementById('explodeText').style.display='none';
+  document.getElementById('balloonSvg').style.transform='scale(1)';
+  document.getElementById('gradStop2').setAttribute('stop-color','#7c5cfc');
+  updateSim();
+}
+
+function playBoom(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.type='sawtooth';o.frequency.setValueAtTime(200,ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(20,ctx.currentTime+0.3);
+    g.gain.setValueAtTime(0.3,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.3);
+    o.start();o.stop(ctx.currentTime+0.35);
+  }catch(e){}
+}
+
+// ===== CALCULATOR =====
+function calculate(){
+  const g=id=>{ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?null:v; };
+  const p1=g('cp1'),v1=g('cv1'),t1=g('ct1'),p2=g('cp2'),v2=g('cv2'),t2=g('ct2');
+  const res=document.getElementById('calcResult');
+  const valEl=document.getElementById('calcVal');
+  const expEl=document.getElementById('calcExplain');
+  let lbl='',exp='';
+
+  if(!p2&&p1&&v1&&t1&&v2&&t2){
+    const r=(p1*v1*t2)/(t1*v2);
+    lbl=`P₂ = ${r.toFixed(3)} atm`;
+    exp=`P₂ = (P₁×V₁×T₂) / (T₁×V₂)\n= (${p1}×${v1}×${t2}) / (${t1}×${v2})\n= ${(p1*v1*t2).toFixed(1)} / ${(t1*v2).toFixed(1)}\n= ${r.toFixed(3)} atm`;
+  } else if(!v2&&p1&&v1&&t1&&p2&&t2){
+    const r=(p1*v1*t2)/(t1*p2);
+    lbl=`V₂ = ${r.toFixed(3)} L`;
+    exp=`V₂ = (P₁×V₁×T₂) / (T₁×P₂)\n= (${p1}×${v1}×${t2}) / (${t1}×${p2})\n= ${r.toFixed(3)} L`;
+  } else if(!t2&&p1&&v1&&t1&&p2&&v2){
+    const r=(p2*v2*t1)/(p1*v1);
+    lbl=`T₂ = ${r.toFixed(1)} K  (${(r-273).toFixed(1)} °C)`;
+    exp=`T₂ = (P₂×V₂×T₁) / (P₁×V₁)\n= (${p2}×${v2}×${t1}) / (${p1}×${v1})\n= ${r.toFixed(1)} K`;
+  } else if(!p1&&p2&&v1&&v2&&t1&&t2){
+    const r=(p2*v2*t1)/(v1*t2);
+    lbl=`P₁ = ${r.toFixed(3)} atm`;
+    exp=`P₁ = (P₂×V₂×T₁) / (V₁×T₂) = ${r.toFixed(3)} atm`;
+  } else if(!v1&&p1&&p2&&v2&&t1&&t2){
+    const r=(p2*v2*t1)/(p1*t2);
+    lbl=`V₁ = ${r.toFixed(3)} L`;
+    exp=`V₁ = (P₂×V₂×T₁) / (P₁×T₂) = ${r.toFixed(3)} L`;
+  } else if(!t1&&p1&&v1&&p2&&v2&&t2){
+    const r=(p1*v1*t2)/(p2*v2);
+    lbl=`T₁ = ${r.toFixed(1)} K  (${(r-273).toFixed(1)} °C)`;
+    exp=`T₁ = (P₁×V₁×T₂) / (P₂×V₂) = ${r.toFixed(1)} K`;
+  } else {
+    valEl.textContent='⚠️ Ingresa exactamente 5 valores y deja 1 vacío';
+    expEl.textContent='';
+    res.style.display='block';
+    return;
+  }
+  valEl.textContent=lbl;
+  expEl.textContent=exp;
+  res.style.display='block';
+  earnMedal('med-calc');
+}
+
+// ===== QUESTIONS =====
+const Qs=[
+  {
+    text:'El globo tiene una temperatura de 27°C. ¿Cuál es ese valor expresado en Kelvin (K)?',
+    law:'Conversión T',
+    opts:['273 K','300 K','327 K','250 K'], correct:1,
+    ok:'¡Correcto! 🎉 T(K) = T(°C) + 273 → 27 + 273 = 300 K. Siempre hay que usar Kelvin en las leyes de los gases.',
+    fail:'¡Casi! 💪 La fórmula es: T(K) = T(°C) + 273. ¿Cuánto es 27 + 273?',
+    step:'Fórmula: T(K) = T(°C) + 273\nDato: T = 27 °C\nSustitución: T(K) = 27 + 273\nResultado: T(K) = 300 K'
+  },
+  {
+    text:'La temperatura NO cambia y la presión se reduce a la mitad (de 2 atm a 1 atm). ¿Qué ocurrirá con el volumen del globo?',
+    law:'Ley de Boyle',
+    opts:['Se reduce a la mitad → 2 L','Se mantiene igual → 4 L','Se duplica → 8 L','Se triplica → 12 L'], correct:2,
+    ok:'¡Excelente! ⭐ Ley de Boyle (T=cte): P₁V₁ = P₂V₂ → (2×4)/1 = 8 L. Presión y volumen son inversamente proporcionales.',
+    fail:'Piénsalo así 🤔: Ley de Boyle dice P₁×V₁ = P₂×V₂. Si P₁=2 y V₁=4 entonces P₁V₁=8. Si P₂=1, ¿cuánto es V₂ para que P₂×V₂=8?',
+    step:'Ley de Boyle: P₁·V₁ = P₂·V₂  (T = constante)\nDatos: P₁=2 atm, V₁=4 L, P₂=1 atm\nDespejamos V₂:\nV₂ = (P₁·V₁) / P₂\nV₂ = (2 × 4) / 1\nV₂ = 8 L'
+  },
+  {
+    text:'Ahora el volumen cambia a 8 L y la temperatura sube a 600 K. Usando la ecuación general, ¿qué presión alcanzaría el globo?',
+    law:'Ley Combinada',
+    opts:['1 atm','2 atm','4 atm','8 atm'], correct:1,
+    ok:'¡Perfecto! 🌟 P₁V₁/T₁ = P₂V₂/T₂ → P₂ = (2×4×600)/(300×8) = 4800/2400 = 2 atm. ¡El doble de T y doble de V se compensan!',
+    fail:'¡Vamos! 💡 Usa: P₂ = (P₁×V₁×T₂)/(T₁×V₂). Datos: P₁=2, V₁=4, T₁=300, V₂=8, T₂=600. Calcula paso a paso.',
+    step:'Ley Combinada: P₁V₁/T₁ = P₂V₂/T₂\nDatos: P₁=2, V₁=4, T₁=300, V₂=8, T₂=600\nDespejamos P₂:\nP₂ = (P₁ × V₁ × T₂) / (T₁ × V₂)\nP₂ = (2 × 4 × 600) / (300 × 8)\nP₂ = 4800 / 2400\nP₂ = 2 atm'
+  },
+  {
+    text:'La temperatura final fue 600 K. ¿Cuánto es eso en grados Celsius?',
+    law:'Conversión T',
+    opts:['873 °C','600 °C','327 °C','273 °C'], correct:2,
+    ok:'¡Correcto! 🎊 T(°C) = T(K) − 273 → 600 − 273 = 327 °C. ¡Justo el doble que la temperatura inicial de 27°C!',
+    fail:'¡Casi! 🙌 Para pasar de Kelvin a Celsius se resta 273. ¿Cuánto es 600 − 273?',
+    step:'Fórmula inversa: T(°C) = T(K) - 273\nDato: T = 600 K\nSustitución: T(°C) = 600 - 273\nResultado: T(°C) = 327 °C'
+  }
+];
+
+// ===== GAME =====
+const G={cur:0,answered:Array(4).fill(false),correct:Array(4).fill(false)};
+
+function loadQuestion(i){
+  const q=Qs[i];
+  document.getElementById('qNum').textContent=`Pregunta ${i+1} / ${Qs.length}`;
+  document.getElementById('qLaw').textContent=q.law;
+  document.getElementById('qProgress').style.width=`${(i+1)/Qs.length*100}%`;
+  document.getElementById('qText').textContent=q.text;
+  const list=document.getElementById('optionsList');
+  list.innerHTML='';
+  q.opts.forEach((opt,j)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.textContent=opt;
+    btn.onclick=()=>answerQ(j);
+    list.appendChild(btn);
+  });
+  document.getElementById('feedbackBox').style.display='none';
+  document.getElementById('feedbackBox').className='feedback-box';
+  document.getElementById('stepBox').style.display='none';
+  document.getElementById('btnNext').disabled=true;
+  document.getElementById('btnPrev').disabled=(i===0);
+
+  if(G.answered[i]){
+    const btns=list.querySelectorAll('.opt-btn');
+    btns.forEach(b=>b.disabled=true);
+    btns[q.correct].classList.add('correct');
+    const fb=document.getElementById('feedbackBox');
+    fb.style.display='block';
+    fb.className='feedback-box '+(G.correct[i]?'correct':'wrong');
+    fb.innerHTML=(G.correct[i]?'✅ ':'💡 ')+(G.correct[i]?q.ok:q.fail);
+    document.getElementById('stepBox').style.display='block';
+    document.getElementById('stepText').textContent=q.step;
+    document.getElementById('btnNext').disabled=(i===Qs.length-1);
+  }
+}
+
+function answerQ(chosen){
+  const i=G.cur, q=Qs[i];
+  if(G.answered[i]) return;
+  G.answered[i]=true;
+  G.correct[i]=(chosen===q.correct);
+  const btns=document.getElementById('optionsList').querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[q.correct].classList.add('correct');
+  if(chosen!==q.correct) btns[chosen].classList.add('wrong');
+  const fb=document.getElementById('feedbackBox');
+  fb.style.display='block';
+  fb.className='feedback-box '+(G.correct[i]?'correct':'wrong');
+  fb.innerHTML=(G.correct[i]?'✅ ':'💡 ')+(G.correct[i]?q.ok:q.fail);
+  document.getElementById('stepBox').style.display='block';
+  document.getElementById('stepText').textContent=q.step;
+  document.getElementById('btnNext').disabled=(i===Qs.length-1);
+  if(G.correct.filter(Boolean).length===4) earnMedal('med-perfect');
+  if(G.answered.every(Boolean)) earnMedal('med-game');
+}
+
+function nextQ(){ if(G.cur<Qs.length-1){ G.cur++; loadQuestion(G.cur); } }
+function prevQ(){ if(G.cur>0){ G.cur--; loadQuestion(G.cur); } }
+function resetGame(){ G.cur=0; G.answered=Array(4).fill(false); G.correct=Array(4).fill(false); loadQuestion(0); }
+
+// ===== QUIZ =====
+let qzAnswers=Array(4).fill(null), qzDone=false;
+
+function buildQuiz(){
+  if(qzDone) return;
+  qzAnswers=Array(4).fill(null);
+  const c=document.getElementById('quizQuestions');
+  c.innerHTML='';
+  Qs.forEach((q,qi)=>{
+    const d=document.createElement('div');
+    d.className='quiz-q card';
+    d.innerHTML=`<div style="font-weight:800;color:var(--purple2);margin-bottom:0.4rem;">Pregunta ${qi+1}</div>
+    <div style="font-size:0.95rem;line-height:1.6;margin-bottom:0.75rem;">${q.text}</div>
+    <div class="quiz-opts">${q.opts.map((o,oi)=>`<button class="quiz-opt" id="qo_${qi}_${oi}" onclick="pickQuizOpt(${qi},${oi})">${o}</button>`).join('')}</div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('quizResult').style.display='none';
+  document.getElementById('quizSubmit').style.display='flex';
+}
+
+function pickQuizOpt(qi,oi){
+  if(qzDone) return;
+  qzAnswers[qi]=oi;
+  Qs[qi].opts.forEach((_,i)=> document.getElementById(`qo_${qi}_${i}`).classList.toggle('selected',i===oi));
+}
+
+function submitQuiz(){
+  if(qzAnswers.includes(null)){ alert('¡Responde todas las preguntas primero!'); return; }
+  qzDone=true;
+  let score=0;
+  Qs.forEach((q,qi)=>{
+    const ok=qzAnswers[qi]===q.correct;
+    if(ok) score++;
+    q.opts.forEach((_,oi)=>{
+      const b=document.getElementById(`qo_${qi}_${oi}`);
+      b.disabled=true;
+      if(oi===q.correct) b.classList.add('correct');
+      else if(oi===qzAnswers[qi]) b.classList.add('wrong');
+    });
+  });
+  document.getElementById('quizSubmit').style.display='none';
+  const res=document.getElementById('quizResult');
+  res.style.display='block';
+  document.getElementById('scoreCircle').textContent=`${score}/4`;
+  let msg,sub;
+  if(score===4){ msg='⭐ ¡Excelente!'; sub='¡Dominas las leyes de los gases perfectamente!'; earnMedal('med-perfect'); }
+  else if(score>=2){ msg='👍 ¡Buen trabajo!'; sub=`Obtuviste ${score}/4. ¡Sigue practicando, ya casi!`; }
+  else { msg='💪 ¡Sigue practicando!'; sub=`Obtuviste ${score}/4. Revisa el simulador y el juego para reforzar.`; }
+  document.getElementById('resultMsg').textContent=msg;
+  document.getElementById('resultSub').textContent=sub;
+}
+
+function resetQuiz(){ qzDone=false; buildQuiz(); }
+
+// init
+updateSim();
+</script>
+</body>
+</html>
